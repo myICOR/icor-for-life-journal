@@ -1,0 +1,377 @@
+/* ICOR for Life - Journal.
+ * INKLINER (0.7.0): buttons, the search field, the filters, the On this day
+ * modes and the empty state are INKLINE's plugin kit (vendor/ik-kit.css, put
+ * first in the built styles.css); this file draws only what is the Journal's
+ * own. Every value is a token with an Obsidian fallback, so it reads right in
+ * any theme. The Journal lives in 03 Journal, a Control folder, so its one
+ * light is Control's green (--place). When INKLINE's look is set to Gradient
+ * (body.inkline-gradient) the insights plate is lit in that light and the
+ * cards carry depth. No light across the top of the page (Tom, 2026-11-20). The
+ * journal carries data-ink-plugin, so the theme's input and button skins stand
+ * down inside it and every control here has exactly one edge. New entry is
+ * the plus in the head (no floating button: Tom, 2026-11-23). */
+
+.icor-journal {
+  --place: var(--ik-glow-control, #52f49a);
+  --icj-glow: var(--place);
+  --icj-ink: var(--ik-cover-ink, #090a0c);
+  --icj-paper: var(--ik-cover-paper, #f6f3ec);
+  --icj-radius: var(--ik-r-card, 14px);
+  --icj-card: var(--ik-surface, var(--background-primary));
+  --icj-edge: var(--ik-border, var(--background-modifier-border));
+  --icj-fill: var(--ik-fill, var(--background-secondary));
+  --icj-body: var(--ik-font-body, var(--font-interface));
+  position: relative;
+  background: var(--background-primary);
+}
+.workspace-leaf-content .view-content.icor-journal { padding: 0; }
+
+.icj-shell {
+  position: relative;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 28px 24px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ─── shape first ─── */
+.icj-skel {
+  border-radius: var(--icj-radius);
+  background: var(--icj-fill);
+  animation: icj-pulse 1.4s ease-in-out infinite;
+}
+.icj-skel--head { border-radius: var(--ik-r-row, 8px); }
+.icj-skel--head { height: 28px; width: 30%; }
+.icj-skel--plate { height: 150px; }
+.icj-skel--card { height: 170px; }
+@keyframes icj-pulse { 50% { opacity: 0.55; } }
+
+/* ─── head ─── */
+.icj-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.icj-head__sub { margin-top: 4px; }
+.icj-head__tools { display: flex; gap: 4px; }
+.icj-iconbtn.is-on { color: var(--ik-text, var(--text-normal)); background: var(--ik-fill-2, var(--background-modifier-hover)); }
+
+/* ─── insights plate ─── */
+.icj-plate {
+  border-radius: var(--ik-r-panel, 18px);
+  padding: 18px 20px 16px;
+  background: var(--icj-card);
+  box-shadow: var(--ik-depth, 0 0 0 1px var(--icj-edge));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.icj-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.icj-stat__icon { color: var(--text-muted); display: flex; margin-bottom: 6px; }
+.icj-stat__icon svg { width: 16px; height: 16px; }
+.icj-stat__value {
+  font-family: var(--ik-font-display, var(--font-interface));
+  font-size: var(--ik-t-title, 22px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.icj-stat__label { color: var(--ik-text-2, var(--text-muted)); font-size: var(--ik-t-meta, 12px); margin-top: 2px; }
+.icj-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; padding-top: 12px; border-top: 1px solid var(--icj-edge); }
+.icj-week__day { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.icj-week__name { font-size: var(--ik-t-meta, 12px); color: var(--ik-text-3, var(--text-faint)); }
+.icj-week__dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--icj-edge);
+}
+.icj-week__dot.is-done { background: var(--place); border-color: var(--place); }
+.icj-week__dot.is-today { box-shadow: 0 0 0 3px var(--ik-border-2, var(--background-modifier-hover)); }
+.icj-week__dot.is-future { border-style: dashed; opacity: 0.6; }
+.icj-plate__note { font-size: var(--ik-t-meta, 12px); color: var(--ik-text-3, var(--text-faint)); font-variant-numeric: tabular-nums; }
+
+/* ─── prompt ─── */
+.icj-prompt {
+  border-radius: var(--icj-radius);
+  padding: 16px 18px;
+  background: var(--icj-card);
+  box-shadow: var(--ik-edge, 0 0 transparent), 0 0 0 1px var(--icj-edge);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.icj-prompt__top { display: flex; align-items: center; gap: 6px; color: var(--text-muted); }
+.icj-prompt__icon { display: flex; }
+.icj-prompt__icon svg { width: 14px; height: 14px; }
+.icj-prompt__eyebrow { font-size: var(--ik-t-meta, 12px); font-weight: 600; }
+.icj-prompt__text { font-family: var(--icj-body), sans-serif; font-size: var(--ik-t-read, 15px); font-weight: 600; line-height: 1.4; }
+.icj-prompt__row { display: flex; gap: 6px; align-items: center; }
+.icj-prompt__row { padding-top: 2px; }
+.icj-prompt__next svg { width: 14px; height: 14px; }
+
+/* ─── toolbar ─── */
+.icj-toolbar { display: flex; flex-direction: column; gap: 10px; position: sticky; top: 0; z-index: 2; padding: 10px 0 8px; background: var(--background-primary); }
+.icj-search__icon { display: flex; }
+.icj-chips { flex-wrap: wrap; align-self: flex-start; max-width: 100%; }
+.icj-chip__icon { display: flex; }
+.icj-chip__icon svg { width: 14px; height: 14px; stroke-width: 1.5; }
+.icj-chip__count { color: var(--ik-text-3, var(--text-faint)); font-variant-numeric: tabular-nums; }
+.icj-daypill { align-self: flex-start; padding-right: 2px; }
+.icj-daypill .ik-icon-btn.ik-icon-btn { width: 20px; height: 20px; }
+.icj-daypill svg { width: 13px; height: 13px; }
+
+
+
+/* ─── calendar ─── */
+.icj-cal { border-radius: var(--icj-radius); padding: 12px 14px 14px; background: var(--icj-card); box-shadow: var(--ik-edge, 0 0 transparent), 0 0 0 1px var(--icj-edge); }
+.icj-cal__nav, .icj-cal__grid { max-width: 420px; margin-left: auto; margin-right: auto; }
+.icj-cal__nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.icj-cal__month { font-weight: 600; }
+.icj-cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.icj-cal__wd { text-align: center; font-size: var(--ik-t-meta, 12px); color: var(--ik-text-3, var(--text-faint)); padding-bottom: 4px; }
+.icor-journal button.icj-cal__cell {
+  position: relative;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--ik-r-row, 8px);
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  padding: 0;
+  height: auto;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+.icj-cal__cell.is-empty { visibility: hidden; }
+.icor-journal button.icj-cal__cell.has-entries { color: var(--text-normal); background: var(--icj-fill); cursor: pointer; }
+.icor-journal button.icj-cal__cell.has-entries:hover { background: var(--background-modifier-hover); }
+.icj-cal__cell.is-today .icj-cal__num { text-decoration: underline; text-underline-offset: 3px; }
+.icor-journal button.icj-cal__cell.is-on { color: var(--ik-text, var(--text-normal)); background: var(--ik-surface-3, var(--background-modifier-active-hover)); box-shadow: var(--ik-edge, 0 0 transparent), 0 0 0 1px var(--ik-border-2, var(--background-modifier-border)); }
+.icj-cal__dot { position: absolute; bottom: 4px; width: 4px; height: 4px; border-radius: 50%; background: var(--place); }
+
+/* ─── entries ─── */
+.icj-list { display: flex; flex-direction: column; gap: 28px; }
+/* ─── pinned: front and centre (0.5.0, Tom 2026-11-28) ───
+   The first thing under the title, whatever the filter. Its pin is the view's one marker (INKLINE: the marker lands
+   on exactly one thing); a pinned card down in its month carries a quiet pin in its kicker instead. */
+.icj-pinned { display: flex; flex-direction: column; gap: 10px; }
+.icj-pinned__title {
+  display: flex; align-items: center; gap: 8px; margin: 0;
+  font-family: var(--icj-body), sans-serif; font-size: var(--ik-t-section, 13px); font-weight: 600; line-height: 20px;
+}
+/* the pin is quiet (0.7.0): the view's one marker is the prompt's Write */
+.icj-pinned__icon { display: flex; color: var(--ik-text-2, var(--text-muted)); }
+.icj-pinned__icon svg { width: 14px; height: 14px; }
+.icj-pinned__cards { display: grid; gap: 12px; }
+.icj-card__pin { display: flex; margin-left: auto; color: var(--text-faint); }
+.icj-card__pin svg { width: 13px; height: 13px; }
+
+.icj-month__title { margin: 0 0 10px; }
+.icj-month__cards { display: flex; flex-direction: column; gap: 14px; }
+
+.icj-card {
+  border-radius: var(--icj-radius);
+  background: var(--icj-card);
+  box-shadow: var(--ik-edge, 0 0 transparent), 0 0 0 1px var(--icj-edge);
+  overflow: hidden;
+  cursor: pointer;
+  transition: background-color var(--ik-quick, 140ms ease), box-shadow var(--ik-quick, 140ms ease);
+}
+.icj-card:hover { background: var(--ik-surface-2, var(--background-secondary)); box-shadow: var(--ik-edge, 0 0 transparent), 0 0 0 1px var(--ik-border-2, var(--background-modifier-border-hover)); }
+/* a card out of view is not drawn (0.6.1): with a thousand entries the journal kept every card it had scrolled past drawn,
+   photos and all, until the graphics memory ran out and Obsidian dropped other parts of the window (the left sidebar
+   went black while you scrolled). The browser now draws a card only near the screen; it keeps its last height, so the
+   scroll does not jump. */
+.icj-month__cards > .icj-card {
+  /* eslint-disable-next-line css/use-baseline -- Obsidian desktop is a pinned Chromium, which has had it since 85 */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+.icj-card:focus-visible { outline: 1.5px solid var(--ik-marker, var(--interactive-accent)); outline-offset: 2px; }
+/* photos and videos, every one whole: rows that fill the card (media.ts sets each row's shape, --ar, and each photo's
+   share of the width, --w, from the photos' own shapes), so nothing is cut. On this day uses the same rows. */
+.icj-media { display: flex; flex-direction: column; gap: 0.6cqw; container-type: inline-size; background: var(--icj-fill); }
+.icj-media__row { position: relative; display: flex; justify-content: center; gap: 0.6cqw; aspect-ratio: var(--ar, 1.5); overflow: hidden; }
+.icj-media__tile { position: relative; flex: none; width: var(--w, 100%); height: 100%; overflow: hidden; background: var(--icj-fill); }
+.icj-media .icj-media__img { width: 100%; height: 100%; max-width: none; object-fit: cover; display: block; }
+.icj-media .icj-media__backdrop { position: absolute; inset: -10%; width: 120%; height: 120%; max-width: none; object-fit: cover; filter: blur(24px) saturate(1.1); opacity: 0.6; }
+.icj-media__play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--ik-scrim, rgba(9, 10, 12, 0.64)); color: var(--icj-paper); pointer-events: none; }
+.icj-media__play svg { width: 20px; height: 20px; margin-left: 2px; }
+.icj-media__more { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--ik-scrim, rgba(9, 10, 12, 0.64)); color: var(--icj-paper); font-size: var(--ik-t-title, 22px); font-weight: 600; font-variant-numeric: tabular-nums; }
+.icj-card__body { padding: 16px 18px 6px; display: flex; flex-direction: column; gap: 6px; }
+.icj-card__kicker { display: flex; align-items: center; gap: 6px; color: var(--ik-text-2, var(--text-muted)); font-size: var(--ik-t-meta, 12px); font-weight: 600; }
+.icj-card__type-icon { display: flex; }
+.icj-card__type-icon svg { width: 13px; height: 13px; }
+.icj-card__sep { color: var(--text-faint); }
+.icj-card__title { margin: 0; font-family: var(--icj-body), sans-serif; font-size: var(--ik-t-read, 15px); font-weight: 600; line-height: 1.35; }
+.icj-card__text {
+  margin: 0;
+  color: var(--text-normal);
+  opacity: 0.86;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.icj-card__links { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+.icj-link { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: var(--ik-r-chip, 6px); background: var(--icj-fill); color: var(--ik-text-2, var(--text-muted)); font-size: var(--ik-t-meta, 12px); }
+.icj-link__icon { display: flex; }
+.icj-link__icon svg { width: 11px; height: 11px; }
+.icj-card__foot { display: flex; align-items: center; gap: 10px; padding: 8px 10px 10px 18px; color: var(--ik-text-3, var(--text-faint)); font-size: var(--ik-t-meta, 12px); font-variant-numeric: tabular-nums; }
+.icj-card__date { color: var(--text-muted); font-weight: 500; }
+.icj-card__meta { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.icj-card__more { margin-left: auto; }
+
+.icj-empty__text { max-width: 380px; }
+
+/* ─── new entry ─── */
+.icj-modal { width: min(520px, 92vw); }
+.icj-modal__prompt { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: var(--ik-r-btn, 10px); background: var(--icj-fill); font-weight: 600; margin-bottom: 14px; }
+.icj-modal__prompt-icon { display: flex; color: var(--text-muted); padding-top: 2px; }
+.icj-modal__prompt-icon svg { width: 14px; height: 14px; }
+.icj-modal__label { display: block; font-size: var(--ik-t-ui, 13.5px); color: var(--ik-text-2, var(--text-muted)); font-weight: 600; margin: 14px 0 6px; }
+.icj-types { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.icj-modal button.icj-type {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  height: auto;
+  padding: 10px 12px;
+  text-align: left;
+  border-radius: var(--ik-r-btn, 10px);
+  background: transparent;
+  border: 0;
+  box-shadow: 0 0 0 1px var(--icj-edge);
+  white-space: normal;
+}
+.icj-modal button.icj-type:hover { background: var(--background-modifier-hover); }
+.icj-modal button.icj-type.is-on { background: var(--ik-fill-2, var(--background-modifier-hover)); box-shadow: var(--ik-edge, 0 0 transparent), 0 0 0 1px var(--ik-border-2, var(--background-modifier-border-hover)); }
+.icj-type__icon { display: flex; padding-top: 2px; }
+.icj-type__icon svg { width: 16px; height: 16px; }
+.icj-type__words { display: flex; flex-direction: column; gap: 2px; }
+.icj-type__name { font-weight: 600; color: var(--text-normal); }
+.icj-type__hint { font-size: var(--ik-t-meta, 12px); color: var(--ik-text-2, var(--text-muted)); line-height: 1.35; }
+.icj-modal input.icj-modal__input,
+.icj-modal select.icj-modal__select {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--ik-r-btn, 10px);
+  border: 0;
+  background-color: var(--icj-fill);
+  color: var(--ik-text, var(--text-normal));
+  font-size: var(--ik-t-ui, 13.5px);
+  box-shadow: inset 0 0 0 1px var(--icj-edge);
+}
+.icj-modal input.icj-modal__input:focus,
+.icj-modal select.icj-modal__select:focus { box-shadow: inset 0 0 0 1px var(--ik-border-2, var(--background-modifier-border-focus)); outline: none; }
+.icj-modal .modal-button-container button { height: 34px; padding: 0 16px; border-radius: 10px; }
+
+/* ─── narrow panes and phones ─── */
+@media (max-width: 560px) {
+  .icj-shell { padding: 18px 14px 40px; }
+  .icj-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .icj-types { grid-template-columns: 1fr; }
+}
+
+/* ═══ INKLINE · Gradient ═════════════════════════════════════════════════
+ * Light is always on ink, the same in both themes; text on lit surfaces is
+ * paper. One hue, fading into ink. Nothing on the light wears the accent. */
+.inkline-gradient .icor-journal {
+  --icj-card: color-mix(in srgb, var(--text-normal) 3%, var(--background-primary));
+  --icj-edge: color-mix(in srgb, var(--text-normal) 9%, transparent);
+  /* the Gradient look is INKLINE's, so its depth token is always there */
+  --icj-depth: var(--ik-depth);
+}
+.inkline-gradient .icj-toolbar { background: var(--background-primary); }
+
+/* the insights plate: ink, the light rising from the bottom left */
+.inkline-gradient .icj-plate {
+  color: var(--icj-paper);
+  border: 1px solid color-mix(in srgb, var(--icj-paper) 10%, transparent);
+  background-color: var(--icj-ink);
+  background-image:
+    radial-gradient(150% 140% at 0% 100%, color-mix(in srgb, var(--icj-glow) 80%, transparent), transparent 66%),
+    radial-gradient(70% 60% at 100% 0%, color-mix(in srgb, var(--icj-glow) 10%, transparent), transparent 70%);
+  box-shadow: var(--icj-depth);
+}
+.inkline-gradient .icj-stat__icon,
+.inkline-gradient .icj-stat__label,
+.inkline-gradient .icj-plate__note,
+.inkline-gradient .icj-week__name { color: color-mix(in srgb, var(--icj-paper) 68%, transparent); }
+.inkline-gradient .icj-week { border-top-color: color-mix(in srgb, var(--icj-paper) 14%, transparent); }
+.inkline-gradient .icj-week__dot { border-color: color-mix(in srgb, var(--icj-paper) 30%, transparent); }
+.inkline-gradient .icj-week__dot.is-done { background: var(--icj-paper); border-color: var(--icj-paper); }
+.inkline-gradient .icj-week__dot.is-today { box-shadow: 0 0 0 3px color-mix(in srgb, var(--icj-paper) 18%, transparent); }
+
+/* glass cards with depth */
+.inkline-gradient .icj-prompt,
+.inkline-gradient .icj-cal,
+.inkline-gradient .icj-card {
+  background: var(--icj-card);
+  border-color: var(--icj-edge);
+  box-shadow: var(--icj-depth);
+}
+.inkline-gradient .icj-prompt {
+  background-color: var(--icj-card);
+  background-image: radial-gradient(120% 140% at 0% 100%, color-mix(in srgb, var(--icj-glow) 10%, transparent), transparent 60%);
+}
+.inkline-gradient .icj-prompt__icon { color: var(--icj-glow); }
+.theme-dark.inkline-gradient .icj-prompt__icon { color: var(--ik-place-control, var(--icj-glow)); }
+.inkline-gradient .icor-journal button.icj-cal__cell.has-entries { background: color-mix(in srgb, var(--icj-glow) 10%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .icj-skel { animation: none; }
+  .icj-card { transition: none; }
+}
+
+/* ─── On this day (the right sidebar): 1, 3, 6 and 12 months before today or the entry in view ─── */
+.workspace-leaf-content .view-content.icj-past { padding: 0; }
+.icj-past__shell {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 14px 14px 40px;
+}
+.icj-skel--past { height: 120px; }
+.icj-past__head { display: flex; flex-direction: column; gap: 8px; }
+.icj-past__title { font-family: var(--icj-body), sans-serif; font-size: var(--ik-t-read, 15px); font-weight: 600; line-height: 1.3; color: var(--ik-text, var(--text-normal)); }
+.icj-past__modes { display: flex; }
+.icj-past__modes > button { flex: 1 1 0; justify-content: center; }
+.icj-past__mode-icon { display: inline-flex; }
+.icj-past__mode-icon svg { width: 14px; height: 14px; }
+.icj-past__sub { color: var(--ik-text-3, var(--text-faint)); font-size: var(--ik-t-meta, 12px); line-height: 1.4; }
+
+.icj-past__group { display: flex; flex-direction: column; gap: 8px; }
+.icj-past__label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.icj-past__ago { font-weight: 600; color: var(--ik-text, var(--text-normal)); font-size: var(--ik-t-ui, 13.5px); }
+.icj-past__date, .icj-past__off { color: var(--ik-text-3, var(--text-faint)); font-size: var(--ik-t-meta, 12px); font-variant-numeric: tabular-nums; }
+.icj-past__off::before { content: '· '; }
+.icj-past__none, .icj-past__more { color: var(--ik-text-3, var(--text-faint)); font-size: var(--ik-t-meta, 12px); }
+
+.icj-past__item {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--icj-radius);
+  background: var(--icj-card);
+  box-shadow: var(--ik-edge, 0 0 transparent), 0 0 0 1px var(--icj-edge);
+  cursor: pointer;
+  transition: background-color var(--ik-quick, 140ms ease), box-shadow var(--ik-quick, 140ms ease);
+}
+.icj-past__item:hover { background: var(--ik-surface-2, var(--background-secondary)); box-shadow: var(--ik-edge, 0 0 transparent), 0 0 0 1px var(--ik-border-2, var(--background-modifier-border-hover)); }
+.icj-past__item:focus-visible { outline: 1.5px solid var(--ik-marker, var(--interactive-accent)); outline-offset: 2px; }
+.icj-past__words { display: flex; flex-direction: column; gap: 3px; padding: 9px 11px 11px; }
+.icj-past__item-title { font-weight: 600; color: var(--ik-text, var(--text-normal)); font-size: var(--ik-t-ui, 13.5px); line-height: 1.35; }
+.icj-past__text {
+  color: var(--ik-text-2, var(--text-muted));
+  font-size: var(--ik-t-meta, 12px);
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
