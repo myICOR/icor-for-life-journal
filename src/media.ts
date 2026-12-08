@@ -4,6 +4,10 @@ import { mediaRows } from './text';
 
 const GAP = 0.006;
 
+/** Every photo's shape once read (src → width / height), for as long as the plugin runs (1.8.2): a card drawn again (the
+ *  next page, a pin, a filter, On this day) lays its rows out at the right shapes at once, so nothing jumps as it loads. */
+const known = new Map<string, number>();
+
 /** An entry's photos and videos, every one whole: rows that fill the box's width, each photo at its own shape, a row as
  *  tall as its photos make it (see mediaRows). A row that cannot fill the width (one tall photo) is centred on a soft
  *  copy of it. Shapes are read as the files load; the rows are laid out again once every shape is known. The Journal's
@@ -28,9 +32,15 @@ export function renderMedia(parent: HTMLElement, media: Media[], cls = ''): HTML
   };
   shown.forEach((m, i) => {
     const el = createDiv({ cls: `icj-media__tile is-${m.kind}` });
-    const t: Tile = { el, r: 1.5, known: false, src: m.src, kind: m.kind };
+    const cached = known.get(m.src);
+    const t: Tile = { el, r: cached ?? 1.5, known: cached !== undefined, src: m.src, kind: m.kind };
     tiles.push(t);
-    const shape = (w: number, h: number) => { if (w > 0 && h > 0) { t.r = w / h; } t.known = true; if (ready && tiles.every((x) => x.known)) layout(); };
+    const shape = (w: number, h: number) => {
+      const was = t.r, had = t.known;
+      if (w > 0 && h > 0) { t.r = w / h; known.set(m.src, t.r); }
+      t.known = true;
+      if (ready && !(had && Math.abs(was - t.r) < 1e-3) && tiles.every((x) => x.known)) layout();
+    };
     if (m.kind === 'image') {
       const img = el.createEl('img', { cls: 'icj-media__img', attr: { src: m.src, alt: '', loading: 'lazy', decoding: 'async' } });
       if (img.complete && img.naturalWidth) shape(img.naturalWidth, img.naturalHeight);
