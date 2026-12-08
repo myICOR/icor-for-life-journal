@@ -3,18 +3,23 @@
  * modes and the empty state are INKLINE's plugin kit (vendor/ik-kit.css, put
  * first in the built styles.css); this file draws only what is the Journal's
  * own. Every value is a token with an Obsidian fallback, so it reads right in
- * any theme. The Journal lives in 03 Journal, a Control folder, so its one
- * light is Control's green (--place). When INKLINE's look is set to Gradient
- * (body.inkline-gradient) the insights plate is lit in that light and the
- * cards carry depth. No light across the top of the page (Tom, 2026-11-20). The
+ * any theme. The Journal's one light (--place) is the journal type's colour
+ * from the schema (types.journal.color through palette), which the plugin
+ * sets on the view as --icj-type: Input's blue by default (1.2.0; it was
+ * Control's green). It is light, never paint: the streak card's icons, the
+ * calendar's dots, a lit pin. The prompt is the view's one focus (1.3.1): it
+ * comes first and has the largest words; the streak card below it is a plain
+ * card with one hairline, like every other card (it was a filled gradient).
+ * When INKLINE's look is set to Gradient (body.inkline-gradient) the cards
+ * carry depth. No light across the top of the page (2026-11-20). The
  * journal carries data-ink-plugin, so the theme's input and button skins stand
  * down inside it and every control here has exactly one edge. New entry is
- * the plus in the head (no floating button: Tom, 2026-11-23). */
+ * the plus in the head (no floating button: 2026-11-23). */
 
 .icor-journal {
-  --place: var(--ik-glow-control, #52f49a);
+  --place: var(--icj-type, var(--ik-glow-input, #5271fc));
+  --place-text: var(--icj-type-text, var(--ik-place-input, var(--place)));
   --icj-glow: var(--place);
-  --icj-ink: var(--ik-cover-ink, #090a0c);
   --icj-paper: var(--ik-cover-paper, #f6f3ec);
   --icj-radius: var(--ik-r-card, 14px);
   --icj-card: var(--ik-surface, var(--background-primary));
@@ -24,16 +29,17 @@
   position: relative;
   background: var(--background-primary);
 }
-.workspace-leaf-content .view-content.icor-journal { padding: 0; }
+.workspace-leaf-content .view-content.icor-journal { padding: 0; scroll-padding-bottom: 56px; }
 
 .icj-shell {
   position: relative;
   max-width: 760px;
   margin: 0 auto;
-  padding: 28px 24px 48px;
+  /* clear of Obsidian's floating status bar (1.3.1): the last card and the search field scroll out from under it */
+  padding: 28px var(--size-4-6, 24px) 64px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--size-4-5, 20px);
 }
 
 /* ─── shape first ─── */
@@ -44,91 +50,71 @@
 }
 .icj-skel--head { border-radius: var(--ik-r-row, 8px); }
 .icj-skel--head { height: 28px; width: 30%; }
-.icj-skel--plate { height: 150px; }
+.icj-skel--status { height: 16px; width: 45%; margin-top: -14px; border-radius: var(--ik-r-xs, 6px); }
 .icj-skel--card { height: 170px; }
 @keyframes icj-pulse { 50% { opacity: 0.55; } }
 
 /* ─── head ─── */
-.icj-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
-.icj-head__sub { margin-top: 4px; }
-.icj-head__tools { display: flex; gap: 4px; }
+.icj-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--size-4-4, 16px); }
+.icj-head__tools { display: flex; gap: var(--size-4-1, 4px); }
 .icj-iconbtn.is-on { color: var(--ik-text, var(--text-normal)); background: var(--ik-fill-2, var(--background-modifier-hover)); }
 
-/* ─── insights plate ─── */
-.icj-plate {
-  border-radius: var(--ik-r-panel, 18px);
-  padding: 18px 20px 16px;
-  background: var(--icj-card);
-  box-shadow: var(--ik-depth, 0 0 0 1px var(--icj-edge));
+/* ─── the status line (INKLINERL, 1.6.0): the streak and this year in one quiet line under the title, instead of the
+   four-number card. The streak leads in the text colour, the rest in text-2, a middle dot between the parts. ─── */
+.icj-status {
   display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.icj-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.icj-stat__icon { color: var(--text-muted); display: flex; margin-bottom: 6px; }
-.icj-stat__icon svg { width: 16px; height: 16px; }
-.icj-stat__value {
-  font-family: var(--ik-font-display, var(--font-interface));
-  font-size: var(--ik-t-title, 22px);
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin-top: var(--size-4-2, 8px);
+  font-size: var(--ik-t-meta, 12px);
+  line-height: 16px;
+  color: var(--ik-text-2, var(--text-muted));
   font-variant-numeric: tabular-nums;
-  line-height: 1.1;
 }
-.icj-stat__label { color: var(--ik-text-2, var(--text-muted)); font-size: var(--ik-t-meta, 12px); margin-top: 2px; }
-.icj-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; padding-top: 12px; border-top: 1px solid var(--icj-edge); }
-.icj-week__day { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.icj-week__name { font-size: var(--ik-t-meta, 12px); color: var(--ik-text-3, var(--text-faint)); }
-.icj-week__dot {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 1.5px solid var(--icj-edge);
-}
-.icj-week__dot.is-done { background: var(--place); border-color: var(--place); }
-.icj-week__dot.is-today { box-shadow: 0 0 0 3px var(--ik-border-2, var(--background-modifier-hover)); }
-.icj-week__dot.is-future { border-style: dashed; opacity: 0.6; }
-.icj-plate__note { font-size: var(--ik-t-meta, 12px); color: var(--ik-text-3, var(--text-faint)); font-variant-numeric: tabular-nums; }
+.icj-status > span { white-space: nowrap; }
+.icj-status > span + span::before { content: "·"; margin: 0 5px; color: var(--ik-text-3, var(--text-faint)); }
+.icj-status__lead { color: var(--ik-text, var(--text-normal)); font-weight: 500; }
 
 /* ─── prompt ─── */
 .icj-prompt {
   border-radius: var(--icj-radius);
-  padding: 16px 18px;
+  padding: var(--size-4-4, 16px) 18px;
   background: var(--icj-card);
   box-shadow: var(--ik-edge, 0 0 transparent), 0 0 0 1px var(--icj-edge);
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-.icj-prompt__top { display: flex; align-items: center; gap: 6px; color: var(--text-muted); }
+.icj-prompt__top { display: flex; align-items: center; gap: var(--size-2-3, 6px); color: var(--text-muted); }
 .icj-prompt__icon { display: flex; }
 .icj-prompt__icon svg { width: 14px; height: 14px; }
 .icj-prompt__eyebrow { font-size: var(--ik-t-meta, 12px); font-weight: 600; }
-.icj-prompt__text { font-family: var(--icj-body), sans-serif; font-size: var(--ik-t-read, 15px); font-weight: 600; line-height: 1.4; }
-.icj-prompt__row { display: flex; gap: 6px; align-items: center; }
-.icj-prompt__row { padding-top: 2px; }
+.icj-prompt__text { font-family: var(--icj-body), sans-serif; font-size: var(--ik-t-title, 22px); font-weight: 600; line-height: 1.3; color: var(--ik-text, var(--text-normal)); }
+.icj-prompt__row { display: flex; gap: var(--size-2-3, 6px); align-items: center; }
+.icj-prompt__row { padding-top: var(--size-2-1, 2px); }
 .icj-prompt__next svg { width: 14px; height: 14px; }
 
 /* ─── toolbar ─── */
-.icj-toolbar { display: flex; flex-direction: column; gap: 10px; position: sticky; top: 0; z-index: 2; padding: 10px 0 8px; background: var(--background-primary); }
+/* the search and the filters sit above the list, in the flow (1.7.0, INKLINERL rule 19: nothing overlaps). They were
+   sticky, and the first card showed its edge and corners around them as it scrolled under (5 Dec). */
+.icj-toolbar { display: flex; flex-direction: column; gap: 10px; position: static; padding: 10px 0 var(--size-4-2, 8px); margin-bottom: var(--size-4-2, 8px); }
 .icj-search__icon { display: flex; }
-.icj-chips { flex-wrap: wrap; align-self: flex-start; max-width: 100%; }
-.icj-chip__icon { display: flex; }
-.icj-chip__icon svg { width: 14px; height: 14px; stroke-width: 1.5; }
-.icj-chip__count { color: var(--ik-text-3, var(--text-faint)); font-variant-numeric: tabular-nums; }
-.icj-daypill { align-self: flex-start; padding-right: 2px; }
+.icj-filters { align-self: flex-start; max-width: 100%; }
+/* 1.10.0 (ICOR-70): the filter is the kit's one segmented control (words and quiet counts, a flat soft fill, sideways
+   scroll when narrow); nothing of its own here */
+.icj-daypill { align-self: flex-start; padding-right: var(--size-2-1, 2px); }
 .icj-daypill .ik-icon-btn.ik-icon-btn { width: 20px; height: 20px; }
 .icj-daypill svg { width: 13px; height: 13px; }
 
 
 
 /* ─── calendar ─── */
-.icj-cal { border-radius: var(--icj-radius); padding: 12px 14px 14px; background: var(--icj-card); box-shadow: var(--ik-edge, 0 0 transparent), 0 0 0 1px var(--icj-edge); }
+.icj-cal { border-radius: var(--icj-radius); padding: var(--size-4-3, 12px) 14px 14px; background: var(--icj-card); box-shadow: var(--ik-edge, 0 0 transparent), 0 0 0 1px var(--icj-edge); }
 .icj-cal__nav, .icj-cal__grid { max-width: 420px; margin-left: auto; margin-right: auto; }
-.icj-cal__nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.icj-cal__nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--size-4-2, 8px); }
 .icj-cal__month { font-weight: 600; }
-.icj-cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-.icj-cal__wd { text-align: center; font-size: var(--ik-t-meta, 12px); color: var(--ik-text-3, var(--text-faint)); padding-bottom: 4px; }
+.icj-cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--size-4-1, 4px); }
+.icj-cal__wd { text-align: center; font-size: var(--ik-t-meta, 12px); color: var(--ik-text-3, var(--text-faint)); padding-bottom: var(--size-4-1, 4px); }
 .icor-journal button.icj-cal__cell {
   position: relative;
   height: 40px;
@@ -153,20 +139,29 @@
 
 /* ─── entries ─── */
 .icj-list { display: flex; flex-direction: column; gap: 28px; }
-/* ─── pinned: front and centre (0.5.0, Tom 2026-11-28) ───
-   The first thing under the title, whatever the filter. Its pin is the view's one marker (INKLINE: the marker lands
-   on exactly one thing); a pinned card down in its month carries a quiet pin in its kicker instead. */
+/* the end of what is drawn (1.8.2): when it comes within reach of the scroll the next page is drawn; it takes no room */
+.icj-list > .icj-more { flex: none; height: 1px; margin-top: -28px; }
+/* ─── pinned: front and centre (0.5.0, 2026-11-28) ───
+   The first thing under the title, whatever the filter (but Pinned, which lists them itself). Every card has a pin
+   button in its foot, quiet until the entry is pinned; a pinned entry's pin is lit in the journal's colour (light, not
+   paint: the icon only). The note's own header has the same pin. */
 .icj-pinned { display: flex; flex-direction: column; gap: 10px; }
 .icj-pinned__title {
-  display: flex; align-items: center; gap: 8px; margin: 0;
+  display: flex; align-items: center; gap: var(--size-4-2, 8px); margin: 0;
   font-family: var(--icj-body), sans-serif; font-size: var(--ik-t-section, 13px); font-weight: 600; line-height: 20px;
 }
-/* the pin is quiet (0.7.0): the view's one marker is the prompt's Write */
+/* the pin is quiet (0.7.0); no marker in the Journal (1.2.0: INKLINER, calm buttons that show their key) */
 .icj-pinned__icon { display: flex; color: var(--ik-text-2, var(--text-muted)); }
 .icj-pinned__icon svg { width: 14px; height: 14px; }
-.icj-pinned__cards { display: grid; gap: 12px; }
-.icj-card__pin { display: flex; margin-left: auto; color: var(--text-faint); }
-.icj-card__pin svg { width: 13px; height: 13px; }
+.icj-pinned__cards { display: grid; gap: var(--size-4-3, 12px); }
+.icj-card__pin.icj-card__pin { margin-left: auto; color: var(--ik-text-3, var(--text-faint)); }
+.icj-card__pin svg { width: 14px; height: 14px; }
+.icj-card__pin.is-on, .icj-card__pin.is-on:hover { color: var(--place-text); }
+.icj-card__pin.is-on svg { fill: color-mix(in srgb, var(--place) 35%, transparent); }
+.icj-card__pin + .icj-card__more { margin-left: 0; }
+.view-action.icj-header-pin.is-on { color: var(--icj-type-text, var(--ik-place-input, var(--text-accent))); }
+.view-action.icj-header-pin.is-on svg { fill: color-mix(in srgb, currentColor 30%, transparent); }
+.icj-prompt__write.ik-btn { gap: var(--size-4-2, 8px); }
 
 .icj-month__title { margin: 0 0 10px; }
 .icj-month__cards { display: flex; flex-direction: column; gap: 14px; }
@@ -189,7 +184,7 @@
   content-visibility: auto;
   contain-intrinsic-size: auto 420px;
 }
-.icj-card:focus-visible { outline: 1.5px solid var(--ik-marker, var(--interactive-accent)); outline-offset: 2px; }
+.icj-card:focus-visible { outline: 1.5px solid var(--ik-text, var(--text-normal)); outline-offset: 2px; }
 /* photos and videos, every one whole: rows that fill the card (media.ts sets each row's shape, --ar, and each photo's
    share of the width, --w, from the photos' own shapes), so nothing is cut. On this day uses the same rows. */
 .icj-media { display: flex; flex-direction: column; gap: 0.6cqw; container-type: inline-size; background: var(--icj-fill); }
@@ -198,10 +193,10 @@
 .icj-media .icj-media__img { width: 100%; height: 100%; max-width: none; object-fit: cover; display: block; }
 .icj-media .icj-media__backdrop { position: absolute; inset: -10%; width: 120%; height: 120%; max-width: none; object-fit: cover; filter: blur(24px) saturate(1.1); opacity: 0.6; }
 .icj-media__play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--ik-scrim, rgba(9, 10, 12, 0.64)); color: var(--icj-paper); pointer-events: none; }
-.icj-media__play svg { width: 20px; height: 20px; margin-left: 2px; }
+.icj-media__play svg { width: 20px; height: 20px; margin-left: var(--size-2-1, 2px); }
 .icj-media__more { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--ik-scrim, rgba(9, 10, 12, 0.64)); color: var(--icj-paper); font-size: var(--ik-t-title, 22px); font-weight: 600; font-variant-numeric: tabular-nums; }
-.icj-card__body { padding: 16px 18px 6px; display: flex; flex-direction: column; gap: 6px; }
-.icj-card__kicker { display: flex; align-items: center; gap: 6px; color: var(--ik-text-2, var(--text-muted)); font-size: var(--ik-t-meta, 12px); font-weight: 600; }
+.icj-card__body { padding: var(--size-4-4, 16px) 18px 0; display: flex; flex-direction: column; gap: var(--size-4-2, 8px); }
+.icj-card__kicker { display: flex; align-items: center; gap: var(--size-2-3, 6px); color: var(--ik-text-2, var(--text-muted)); font-size: var(--ik-t-meta, 12px); font-weight: 600; }
 .icj-card__type-icon { display: flex; }
 .icj-card__type-icon svg { width: 13px; height: 13px; }
 .icj-card__sep { color: var(--text-faint); }
@@ -216,65 +211,67 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.icj-card__links { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
-.icj-link { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: var(--ik-r-chip, 6px); background: var(--icj-fill); color: var(--ik-text-2, var(--text-muted)); font-size: var(--ik-t-meta, 12px); }
+.icj-card__links { display: flex; flex-wrap: wrap; gap: var(--size-2-3, 6px); padding-top: var(--size-4-1, 4px); }
+.icj-link { display: inline-flex; align-items: center; gap: var(--size-4-1, 4px); height: 22px; padding: 0 var(--size-4-2, 8px); border-radius: var(--ik-r-chip, 6px); background: var(--icj-fill); color: var(--ik-text-2, var(--text-muted)); font-size: var(--ik-t-meta, 12px); }
 .icj-link__icon { display: flex; }
 .icj-link__icon svg { width: 11px; height: 11px; }
-.icj-card__foot { display: flex; align-items: center; gap: 10px; padding: 8px 10px 10px 18px; color: var(--ik-text-3, var(--text-faint)); font-size: var(--ik-t-meta, 12px); font-variant-numeric: tabular-nums; }
+.icj-card__foot { display: flex; align-items: center; gap: 10px; margin-top: var(--size-4-3, 12px); padding: 0 10px 10px 18px; color: var(--ik-text-3, var(--text-faint)); font-size: var(--ik-t-meta, 12px); font-variant-numeric: tabular-nums; }
 .icj-card__date { color: var(--text-muted); font-weight: 500; }
+/* a card without photos holds its padding itself (INKLINERL rule 15: 12 px or more inside a box): 16 px at the top, 18 px
+   at the sides, 10 px at the foot, the same places the words sat before. A card with photos keeps them flush to its edge
+   and pads its words inside the body and the foot. */
+.icj-card:not(:has(> .icj-media)) { padding: var(--size-4-4, 16px) 18px var(--size-4-3, 12px); }
+.icj-card:not(:has(> .icj-media)) > .icj-card__body { padding: 0; }
+.icj-card:not(:has(> .icj-media)) > .icj-card__foot { padding: 0 0 0 0; }
 .icj-card__meta { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .icj-card__more { margin-left: auto; }
 
 .icj-empty__text { max-width: 380px; }
 
-/* ─── new entry ─── */
-.icj-modal { width: min(520px, 92vw); }
-.icj-modal__prompt { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: var(--ik-r-btn, 10px); background: var(--icj-fill); font-weight: 600; margin-bottom: 14px; }
-.icj-modal__prompt-icon { display: flex; color: var(--text-muted); padding-top: 2px; }
-.icj-modal__prompt-icon svg { width: 14px; height: 14px; }
-.icj-modal__label { display: block; font-size: var(--ik-t-ui, 13.5px); color: var(--ik-text-2, var(--text-muted)); font-weight: 600; margin: 14px 0 6px; }
-.icj-types { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.icj-modal button.icj-type {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  height: auto;
-  padding: 10px 12px;
-  text-align: left;
-  border-radius: var(--ik-r-btn, 10px);
-  background: transparent;
-  border: 0;
-  box-shadow: 0 0 0 1px var(--icj-edge);
-  white-space: normal;
-}
-.icj-modal button.icj-type:hover { background: var(--background-modifier-hover); }
-.icj-modal button.icj-type.is-on { background: var(--ik-fill-2, var(--background-modifier-hover)); box-shadow: var(--ik-edge, 0 0 transparent), 0 0 0 1px var(--ik-border-2, var(--background-modifier-border-hover)); }
-.icj-type__icon { display: flex; padding-top: 2px; }
-.icj-type__icon svg { width: 16px; height: 16px; }
-.icj-type__words { display: flex; flex-direction: column; gap: 2px; }
-.icj-type__name { font-weight: 600; color: var(--text-normal); }
-.icj-type__hint { font-size: var(--ik-t-meta, 12px); color: var(--ik-text-2, var(--text-muted)); line-height: 1.35; }
-.icj-modal input.icj-modal__input,
-.icj-modal select.icj-modal__select {
-  width: 100%;
-  height: 36px;
-  padding: 0 12px;
-  border-radius: var(--ik-r-btn, 10px);
-  border: 0;
-  background-color: var(--icj-fill);
+/* ─── a journal entry's title line and a fresh entry's Kind (1.12.0, ICOR-77, "Instant creation") ───
+   No dialog: a new entry opens at once. On a journal entry Obsidian's inline title (the file name, a date and a slug)
+   is hidden and the Journal draws the title line from `title`: 22 px, 600, a 28 px line, the size of every note's
+   title and of the daily note's (1.11.0); "What is it about?" in text-2 while it is empty. A fresh entry's Kind is the
+   kit's quiet words inside Obsidian's own journal_type row, which hides its own value meanwhile. */
+.icj-entry-view .inline-title { display: none; }
+.icj-entry-view .icj-title-line {
+  margin: 0 0 var(--size-4-3, 12px);
   color: var(--ik-text, var(--text-normal));
-  font-size: var(--ik-t-ui, 13.5px);
-  box-shadow: inset 0 0 0 1px var(--icj-edge);
+  font-size: var(--ik-t-title, 22px);
+  font-weight: 600;
+  line-height: 28px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  outline: none;
+  cursor: text;
 }
-.icj-modal input.icj-modal__input:focus,
-.icj-modal select.icj-modal__select:focus { box-shadow: inset 0 0 0 1px var(--ik-border-2, var(--background-modifier-border-focus)); outline: none; }
-.icj-modal .modal-button-container button { height: 34px; padding: 0 16px; border-radius: 10px; }
+.icj-entry-view .icj-title-line:empty::before { content: attr(data-placeholder); color: var(--ik-text-2, var(--text-muted)); pointer-events: none; }
+.metadata-property.icj-kind-on > .metadata-property-value > :not(.icj-kind-words) { display: none; }
+/* the Type row (1.14.4, 6 Dec 2026, as ICOR Objects 1.22.0 draws a closed list): one value and a small chevron, no box
+   and no chips; a click opens the menu. Note, the default not chosen yet, is in the quiet colour. */
+.icj-choice.icj-choice {
+  display: inline-flex; align-self: flex-start; justify-content: flex-start; align-items: center; gap: var(--size-4-1, 4px); height: 24px;
+  margin-inline-start: calc(-1 * var(--size-4-1, 4px)); padding: 0 var(--size-4-1, 4px);
+  border: 0; border-radius: var(--ik-r-key, 5px); background: transparent; box-shadow: none;
+  color: var(--ik-text, var(--text-normal)); font-size: var(--ik-t-ui, 13.5px); font-weight: 400; cursor: pointer;
+}
+/* no percentage max-width on the button: inside its shrink-to-fit holder it resolved 4 px short and cut "Note" to "N…"
+   (live check, 6 Dec 2026); the holder bounds it instead, so a long hand-written value still ends in an ellipsis */
+.icj-kind-words { min-width: 0; max-width: 100%; }
+.icj-choice.is-default { color: var(--ik-text-3, var(--text-faint)); }
+.icj-choice:hover, .icj-choice.is-open { background: var(--ik-fill, var(--background-modifier-hover)); color: var(--ik-text, var(--text-normal)); }
+.icj-choice:focus-visible { outline: 1.5px solid var(--ik-text-2, var(--text-muted)); outline-offset: 1px; }
+.icj-choice__t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.icj-choice__chev { display: inline-flex; flex: none; color: var(--ik-text-3, var(--text-faint)); }
+.icj-choice__chev .svg-icon { width: 12px; height: 12px; }
 
 /* ─── narrow panes and phones ─── */
 @media (max-width: 560px) {
-  .icj-shell { padding: 18px 14px 40px; }
-  .icj-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .icj-types { grid-template-columns: 1fr; }
+  .icj-shell { padding: 18px 14px 64px; }
+  /* the filters stay one line and scroll sideways, never a second row inside the well (INKLINERL, 1.6.0) */
+  .icj-filters.ik-seg { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; mask-image: linear-gradient(to right, black calc(100% - 24px), transparent); }
+  .icj-filters.ik-seg > .icj-chip { flex: none; }
+  .icor-journal .icj-filters.ik-seg::-webkit-scrollbar { display: none; width: 0; height: 0; }
 }
 
 /* ═══ INKLINE · Gradient ═════════════════════════════════════════════════
@@ -283,45 +280,24 @@
 .inkline-gradient .icor-journal {
   --icj-card: color-mix(in srgb, var(--text-normal) 3%, var(--background-primary));
   --icj-edge: color-mix(in srgb, var(--text-normal) 9%, transparent);
-  /* the Gradient look is INKLINE's, so its depth token is always there */
-  --icj-depth: var(--ik-depth);
 }
-.inkline-gradient .icj-toolbar { background: var(--background-primary); }
 
-/* the insights plate: ink, the light rising from the bottom left */
-.inkline-gradient .icj-plate {
-  color: var(--icj-paper);
-  border: 1px solid color-mix(in srgb, var(--icj-paper) 10%, transparent);
-  background-color: var(--icj-ink);
-  background-image:
-    radial-gradient(150% 140% at 0% 100%, color-mix(in srgb, var(--icj-glow) 80%, transparent), transparent 66%),
-    radial-gradient(70% 60% at 100% 0%, color-mix(in srgb, var(--icj-glow) 10%, transparent), transparent 70%);
-  box-shadow: var(--icj-depth);
-}
-.inkline-gradient .icj-stat__icon,
-.inkline-gradient .icj-stat__label,
-.inkline-gradient .icj-plate__note,
-.inkline-gradient .icj-week__name { color: color-mix(in srgb, var(--icj-paper) 68%, transparent); }
-.inkline-gradient .icj-week { border-top-color: color-mix(in srgb, var(--icj-paper) 14%, transparent); }
-.inkline-gradient .icj-week__dot { border-color: color-mix(in srgb, var(--icj-paper) 30%, transparent); }
-.inkline-gradient .icj-week__dot.is-done { background: var(--icj-paper); border-color: var(--icj-paper); }
-.inkline-gradient .icj-week__dot.is-today { box-shadow: 0 0 0 3px color-mix(in srgb, var(--icj-paper) 18%, transparent); }
-
-/* glass cards with depth */
+/* glass cards, flat (1.7.0, INKLINERL rule 18: a soft shadow is only for what floats): the tint, one ring and the lit top
+   edge; the depth shadow went */
 .inkline-gradient .icj-prompt,
 .inkline-gradient .icj-cal,
 .inkline-gradient .icj-card {
   background: var(--icj-card);
   border-color: var(--icj-edge);
-  box-shadow: var(--icj-depth);
+  box-shadow: var(--ik-edge, 0 0 transparent), 0 0 0 1px var(--icj-edge);
 }
 .inkline-gradient .icj-prompt {
   background-color: var(--icj-card);
-  background-image: radial-gradient(120% 140% at 0% 100%, color-mix(in srgb, var(--icj-glow) 10%, transparent), transparent 60%);
+  background-image: radial-gradient(120% 140% at 0% 100%, color-mix(in srgb, var(--icj-glow) 6%, transparent), transparent 60%);
 }
 .inkline-gradient .icj-prompt__icon { color: var(--icj-glow); }
-.theme-dark.inkline-gradient .icj-prompt__icon { color: var(--ik-place-control, var(--icj-glow)); }
-.inkline-gradient .icor-journal button.icj-cal__cell.has-entries { background: color-mix(in srgb, var(--icj-glow) 10%, transparent); }
+.theme-dark.inkline-gradient .icj-prompt__icon { color: var(--place-text); }
+.inkline-gradient .icor-journal button.icj-cal__cell.has-entries { background: color-mix(in srgb, var(--icj-glow) 6%, transparent); }
 
 @media (prefers-reduced-motion: reduce) {
   .icj-skel { animation: none; }
@@ -329,24 +305,21 @@
 }
 
 /* ─── On this day (the right sidebar): 1, 3, 6 and 12 months before today or the entry in view ─── */
-.workspace-leaf-content .view-content.icj-past { padding: 0; }
+.workspace-leaf-content .view-content.icj-past { padding: 0; scroll-padding-bottom: 56px; }
 .icj-past__shell {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  padding: 14px 14px 40px;
+  padding: 14px 14px 64px;
 }
 .icj-skel--past { height: 120px; }
-.icj-past__head { display: flex; flex-direction: column; gap: 8px; }
+.icj-past__head { display: flex; flex-direction: column; gap: var(--size-4-2, 8px); }
 .icj-past__title { font-family: var(--icj-body), sans-serif; font-size: var(--ik-t-read, 15px); font-weight: 600; line-height: 1.3; color: var(--ik-text, var(--text-normal)); }
 .icj-past__modes { display: flex; }
-.icj-past__modes > button { flex: 1 1 0; justify-content: center; }
-.icj-past__mode-icon { display: inline-flex; }
-.icj-past__mode-icon svg { width: 14px; height: 14px; }
 .icj-past__sub { color: var(--ik-text-3, var(--text-faint)); font-size: var(--ik-t-meta, 12px); line-height: 1.4; }
 
-.icj-past__group { display: flex; flex-direction: column; gap: 8px; }
-.icj-past__label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.icj-past__group { display: flex; flex-direction: column; gap: var(--size-4-2, 8px); }
+.icj-past__label { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--size-2-3, 6px); }
 .icj-past__ago { font-weight: 600; color: var(--ik-text, var(--text-normal)); font-size: var(--ik-t-ui, 13.5px); }
 .icj-past__date, .icj-past__off { color: var(--ik-text-3, var(--text-faint)); font-size: var(--ik-t-meta, 12px); font-variant-numeric: tabular-nums; }
 .icj-past__off::before { content: '· '; }
@@ -363,7 +336,7 @@
   transition: background-color var(--ik-quick, 140ms ease), box-shadow var(--ik-quick, 140ms ease);
 }
 .icj-past__item:hover { background: var(--ik-surface-2, var(--background-secondary)); box-shadow: var(--ik-edge, 0 0 transparent), 0 0 0 1px var(--ik-border-2, var(--background-modifier-border-hover)); }
-.icj-past__item:focus-visible { outline: 1.5px solid var(--ik-marker, var(--interactive-accent)); outline-offset: 2px; }
+.icj-past__item:focus-visible { outline: 1.5px solid var(--ik-text, var(--text-normal)); outline-offset: 2px; }
 .icj-past__words { display: flex; flex-direction: column; gap: 3px; padding: 9px 11px 11px; }
 .icj-past__item-title { font-weight: 600; color: var(--ik-text, var(--text-normal)); font-size: var(--ik-t-ui, 13.5px); line-height: 1.35; }
 .icj-past__text {
@@ -375,3 +348,87 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* ─── the day head on a daily note: ICOR Objects draws it and gives it its look (1.14.0, final INKLINERL pass) ───
+   Journal 1.11–1.13 restyled Objects' .ico-day-head here, so the head's look was written in two plugins. One owner
+   now: Objects (its objects.css). The Journal draws nothing on a daily note's head and needs nothing from Objects. */
+
+/* ─── Context (1.9.0, ICOR-71): On this day and Entry in the right sidebar's Context tab, and the selected card ───
+   The kit draws the host, the bar and the rows (.ids-*); these are the Journal's own cards in its tree. INKLINERL:
+   padding 12 in every card, 8 px between stacked blocks (the tree's gap), the icon on the first line, no marker but
+   the keyboard ring in the text colour, no shadow on what is in flow. */
+.icj-card.is-selected { background: var(--ik-surface-2, var(--background-secondary)); box-shadow: var(--ik-edge, 0 0 transparent), 0 0 0 1px var(--ik-border-2, var(--background-modifier-border-hover)); }
+.icj-cx-status { color: var(--ik-text-2, var(--text-muted)); font-size: var(--ik-t-meta, 12px); line-height: 1.4; padding: var(--size-4-1, 4px) var(--size-4-1, 4px) 0; }
+.icj-cx-head { color: var(--ik-text-2, var(--text-muted)); font-size: var(--ik-t-meta, 12px); font-weight: 600; padding: var(--size-4-2, 8px) var(--size-4-1, 4px) 0; }
+.icj-cx-card, .icj-cx-entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2, 8px);
+  padding: var(--size-4-3, 12px);
+  border-radius: var(--ik-r-card, 14px);
+  background: var(--ik-surface, var(--background-primary));
+  box-shadow: 0 0 0 1px var(--ik-border, var(--background-modifier-border));
+  cursor: pointer;
+  outline: none;
+  transition: background-color var(--ik-quick, 140ms ease);
+}
+.icj-cx-card:hover, .icj-cx-entry:hover { background: var(--ik-surface-2, var(--background-secondary)); }
+.icj-cx-card:focus-visible, .icj-cx-entry:focus-visible { outline: 1.5px solid var(--ik-text, var(--text-normal)); outline-offset: 2px; }
+.icj-cx-card__kicker { display: flex; align-items: center; gap: var(--size-2-3, 6px); min-width: 0; color: var(--ik-text-2, var(--text-muted)); font-size: var(--ik-t-meta, 12px); font-weight: 600; }
+.icj-cx-card__kicker > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.icj-cx-card__icon { display: flex; flex: none; }
+.icj-cx-card__icon svg { width: 13px; height: 13px; }
+.icj-cx-card__title { color: var(--ik-text, var(--text-normal)); font-size: var(--ik-t-ui, 13.5px); font-weight: 600; line-height: 1.35; }
+.icj-cx-entry__title { color: var(--ik-text, var(--text-normal)); font-size: var(--ik-t-section, 17px); font-weight: 600; line-height: 1.3; }
+.icj-cx-card__text {
+  color: var(--ik-text-2, var(--text-muted));
+  font-size: var(--ik-t-meta, 12px);
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.icj-cx-card__meta { color: var(--ik-text-3, var(--text-faint)); font-size: var(--ik-t-meta, 12px); font-variant-numeric: tabular-nums; }
+/* 1.14.2: the entry's first photo across the top of the card, edge to edge, 16:9, cropped to fill. Its own frame,
+ * so the words under it keep the card's width and padding; the card's corners round it. */
+.icj-cx-card.has-thumb { overflow: hidden; }
+.icj-cx-card__thumb {
+  flex: none;
+  aspect-ratio: 16 / 9;
+  margin: calc(-1 * var(--size-4-3, 12px)) calc(-1 * var(--size-4-3, 12px)) var(--size-4-1, 4px);
+  border-radius: var(--ik-r-card, 14px) var(--ik-r-card, 14px) 0 0;
+  background: var(--ik-surface-2, var(--background-secondary));
+  overflow: hidden;
+}
+.icj-cx-card__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (hover: none) {
+  .icj-cx-card, .icj-cx-entry { min-height: var(--ik-touch, 44px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .icj-cx-card, .icj-cx-entry { transition: none; }
+}
+
+/* ─── The AI Expansion card (1.13.0, ICOR-78) ─────────────────────────────────────────────────────────────────────
+   INKLINE draws the card (its 93-aix layer, on the ik-aix classes src/aix.ts puts on). This is the plain fallback for
+   another theme: Obsidian's own variables, each rule inside :where() so any theme rule wins. The label stays a quiet
+   12 px line, the hidden Original Text heading stays hidden, and the card is a simple ring. */
+:where(.cm-line.ik-aix) { position: relative; z-index: 0; margin-inline: 17px; }
+:where(.cm-line.ik-aix)::before { content: ""; position: absolute; z-index: -1; inset: 0 -17px; border: 1px solid var(--background-modifier-border); border-block-width: 0; background: var(--background-secondary); pointer-events: none; }
+:where(.cm-line.ik-aix--first) { padding-top: 41px; padding-bottom: 8px; font-size: var(--ik-t-meta, 12px); line-height: 16px; }
+:where(.cm-line.ik-aix--first)::before { top: 24px; border-top-width: 1px; border-radius: var(--radius-m) var(--radius-m) 0 0; }
+:where(.cm-line.ik-aix--last) { padding-bottom: 33px; }
+:where(.cm-line.ik-aix--last)::before { bottom: 16px; border-bottom-width: 1px; border-radius: 0 0 var(--radius-m) var(--radius-m); }
+:where(.cm-line.ik-aix--first.ik-aix--last)::before { border-radius: var(--radius-m); }
+:where(.cm-line.ik-aix--blank, .cm-line.ik-aix-hide, .cm-line.ik-aix-gap) { height: 0; padding-block: 0; line-height: 0; overflow: hidden; }
+:where(.markdown-rendered .ik-aix-hide, .markdown-rendered .ik-aix--first > h2) { display: none; }
+:where(.markdown-rendered .ik-aix) { display: flow-root; padding: 0 16px; border: 1px solid var(--background-modifier-border); border-block-width: 0; background: var(--background-secondary); }
+:where(.markdown-rendered .ik-aix--first) { margin-top: 24px; padding-top: 16px; border-top-width: 1px; border-radius: var(--radius-m) var(--radius-m) 0 0; }
+:where(.markdown-rendered .ik-aix--last) { margin-bottom: 16px; padding-bottom: 16px; border-bottom-width: 1px; border-radius: 0 0 var(--radius-m) var(--radius-m); }
+:where(.ik-aix__label) { display: inline-flex; align-items: center; gap: 6px; height: 16px; color: var(--text-muted); font-size: var(--ik-t-meta, 12px); font-weight: 500; line-height: 16px; }
+:where(.markdown-rendered .ik-aix__label) { display: flex; margin-bottom: 8px; }
+:where(.ik-aix__label .ik-aix__glyph, .icj-card__aix svg) { width: 13px; height: 13px; flex: none; color: var(--aix-glyph, var(--color-orange)); }
+:where(.cm-line.ik-aix-orig) { color: var(--text-faint); font-family: var(--font-monospace); font-size: var(--ik-t-meta, 12px); }
+:where(.icj-card__aix) { display: flex; align-items: center; gap: 6px; height: 20px; color: var(--text-muted); font-size: var(--ik-t-meta, 12px); }
+:where(.icj-card__aix-k) { flex: none; font-weight: 500; }
+:where(.icj-card__aix-ex) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
