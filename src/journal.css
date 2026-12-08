@@ -117,7 +117,6 @@
 .icj-cal__wd { text-align: center; font-size: var(--ik-t-meta, 12px); color: var(--ik-text-3, var(--text-faint)); padding-bottom: var(--size-4-1, 4px); }
 .icor-journal button.icj-cal__cell {
   position: relative;
-  height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -219,10 +218,10 @@
 .icj-card__date { color: var(--text-muted); font-weight: 500; }
 /* a card without photos holds its padding itself (INKLINERL rule 15: 12 px or more inside a box): 16 px at the top, 18 px
    at the sides, 10 px at the foot, the same places the words sat before. A card with photos keeps them flush to its edge
-   and pads its words inside the body and the foot. */
-.icj-card:not(:has(> .icj-media)) { padding: var(--size-4-4, 16px) 18px var(--size-4-3, 12px); }
-.icj-card:not(:has(> .icj-media)) > .icj-card__body { padding: 0; }
-.icj-card:not(:has(> .icj-media)) > .icj-card__foot { padding: 0 0 0 0; }
+   and pads its words inside the body and the foot. A card with photos carries .has-media (renderCard sets it). */
+.icj-card:not(.has-media) { padding: var(--size-4-4, 16px) 18px var(--size-4-3, 12px); }
+.icj-card:not(.has-media) > .icj-card__body { padding: 0; }
+.icj-card:not(.has-media) > .icj-card__foot { padding: 0 0 0 0; }
 .icj-card__meta { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .icj-card__more { margin-left: auto; }
 
