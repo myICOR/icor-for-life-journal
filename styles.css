@@ -1595,9 +1595,9 @@ body.is-mobile .ik-seg.ik-seg, body.is-mobile .ik-seg.ik-seg.ik-seg--sm { --ik-s
 @media (max-width: 560px) {
   .icj-shell { padding: 18px 14px 64px; }
   /* the filters stay one line and scroll sideways, never a second row inside the well (INKLINERL, 1.6.0) */
-  .icj-filters.ik-seg { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; mask-image: linear-gradient(to right, black calc(100% - 24px), transparent); }
+  .icj-filters.ik-seg { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scroll-padding-inline: 8px; }
   .icj-filters.ik-seg > .icj-chip { flex: none; }
-  .icor-journal .icj-filters.ik-seg::-webkit-scrollbar { display: none; width: 0; height: 0; }
+  .icor-journal .icj-filters.ik-seg::-webkit-scrollbar { height: 4px; }
 }
 
 /* ═══ INKLINE · Gradient ═════════════════════════════════════════════════
